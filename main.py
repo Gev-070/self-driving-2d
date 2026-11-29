@@ -14,7 +14,8 @@ SENSOR_COLOR = (0, 120, 255)
 FPS = 60                        # loop runs 60 times per second
 TURN_RATE = 4.0                # degrees the car turns per frame at full steer
 START = (450, 115, 0)           # x, y, heading (degrees, 0 = pointing right)
-
+SENSOR_ANGLES = [-10, 10]   # degrees from the heading: negative = left, positive = right
+SENSOR_DISTANCE = 25    # pixels ahead of the car's centre
 
 class Car:
     def __init__(self, x, y, heading):
@@ -52,13 +53,20 @@ def make_track():
 def sensor_points(car):
     """Return a list of (x, y) points just ahead of the car."""
     # TODO Step 8
-    return []
+    points = []
+    for angle in SENSOR_ANGLES:
+          rad = math.radians(car.heading + angle)
+          sx = car.x + math.cos(rad) * SENSOR_DISTANCE
+          sy = car.y + math.sin(rad) * SENSOR_DISTANCE
+          points.append((sx, sy))
+    return points
 
 
 def read_sensors(car, track):
     """Return one True/False per sensor point: is it on the dark line?"""
     # TODO Step 8
-    return []
+    points = sensor_points(car)
+    return  [on_line(track, x, y) for x, y, in points]
 
 
 # THINK
@@ -113,12 +121,13 @@ def main():
                     car = Car(*START)
                     frames_off_line = 0
                 elif event.key == pygame.K_UP:
-                    car.speed += 5.0
+                    car.speed += 0.5
 
                 elif event.key == pygame.K_DOWN:
                     car.speed = max(0, car.speed - 0.5)
 
-        readings = read_sensors(car, track)                                 # SENSE
+        readings = read_sensors(car, track) 
+        print(readings)                                # SENSE
         steer = brain(readings) if autopilot else keyboard_steer()          # THINK
         car.move(steer)                                                     # ACT
 
@@ -128,7 +137,7 @@ def main():
         screen.blit(track, (0, 0))
         car.draw(screen)
         for (sx, sy) in sensor_points(car):
-            pygame.draw.circle(screen, SENSOR_COLOR, (int(sx), int(sy)), 4)
+            pygame.draw.circle(screen, (0, 100, 255), (int(sx), int(sy)), 4)
 
         mode = "AUTOPILOT" if autopilot else "MANUAL"
         text = f"{mode}   steer: {steer:+.2f}   frames off line: {frames_off_line}"
