@@ -14,15 +14,16 @@ SENSOR_COLOR = (0, 120, 255)
 FPS = 60                        # loop runs 60 times per second
 TURN_RATE = 4.0                # degrees the car turns per frame at full steer
 START = (450, 115, 0)           # x, y, heading (degrees, 0 = pointing right)
-SENSOR_ANGLES = [-10, 10]   # degrees from the heading: negative = left, positive = right
-SENSOR_DISTANCE = 25    # pixels ahead of the car's centre
+SENSOR_ANGLES = [-25, 25]   # degrees from the heading: negative = left, positive = right
+SENSOR_DISTANCE = 30    # pixels ahead of the car's centre
+last_steer = 0.0
 
 class Car:
     def __init__(self, x, y, heading):
         self.x = x
         self.y = y
         self.heading = heading  # degrees: 0 = right, 90 = down (screen y grows downward)
-        self.speed = 2.0        # pixels per frame
+        self.speed = 8.0    # pixels per frame
 
     def move(self, steer):
         """steer: -1.0 = full left, 0.0 = straight, +1.0 = full right."""
@@ -73,7 +74,27 @@ def read_sensors(car, track):
 def brain(readings):
     """Turn the sensor readings into a steering value from -1.0 to +1.0."""
     # TODO Step 9
-    return 0.0
+    global last_steer
+
+    left, right = readings[0], readings[-1]
+    
+    if left and right:
+        last_steer = 0.0
+
+    elif left and not right:
+        last_steer = -1.0
+
+    elif not left and right:
+        last_steer = 1.0
+
+    elif not left and not right:
+        pass
+
+    print("Sensors:", left, right, "Steer:", last_steer)
+
+    return last_steer
+
+
 
 
 # Manual driving
